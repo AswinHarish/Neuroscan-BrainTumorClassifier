@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="container">
+        <div class="upload-header">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+            <h1>Upload MRI Scan</h1>
+            <p>Upload brain MRI image for AI-powered analysis</p>
+        </div>
+        
+        <div class="upload-grid">
+            <div class="upload-form-section">
+                <form method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <input type="file" id="file" name="file" accept="image/*" required hidden>
+                        <div class="upload-placeholder" id="uploadPlaceholder">
+                            <div class="upload-icon">📤</div>
+                            <h3>Drop MRI scan here or click to browse</h3>
+                            <p>Supports: JPG, PNG, DICOM</p>
+                        </div>
+                        <div class="file-preview" id="filePreview" style="display: none;">
+                            <img id="previewImage" alt="MRI Preview">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="clearFile()">Change File</button>
+                        </div>
+                    </div>
+                    
+                    {% if user.role in ['doctor', 'radiologist'] %}
+                    <div class="form-section">
+                        <h3>Select Patient</h3>
+                        
+                        <div class="form-group">
+                            <label for="patient_id">Patient *</label>
+                            <select id="patient_id" name="patient_id" class="form-select" required>
+                                <option value="">Select a patient</option>
+                                {% for patient in patients %}
+                                <option value="{{ patient.id }}">{{ patient.full_name }} ({{ patient.patient_id }})</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-help">
+                                Don't see your patient? <a href="{{ url_for('add_patient') }}">Add new patient</a>
+                            </small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label for="notes">Additional Notes</label>
+                            <textarea id="notes" name="notes" class="form-textarea" placeholder="Any additional information or observations..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBtn">
+                        <span class="btn-text">Analyze Scan</span>
+                        <span class="btn-loader" style="display: none;">Analyzing...</span>
+                    </button>
+                </form>
+            </div>
+            
+            <div class="upload-info-section">
+                <div class="info-card">
+                    <h3>📋 Upload Guidelines</h3>
+                    <ul class="info-list">
+                        <li>Use high-quality MRI scans for best results</li>
+                        <li>Ensure images are properly oriented</li>
+                        <li>File size should not exceed 16MB</li>
+                        <li>DICOM format recommended for medical use</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🎯 What We Detect</h3>
+                    <ul class="detection-list">
+                        <li>
+                            <span class="detection-badge" style="background: #fee2e2; color: #991b1b;">Glioma</span>
+                            Malignant brain tumor
+                        </li>
+                        <li>
+                            <span class="detection-badge" style="background: #fef3c7; color: #92400e;">Meningioma</span>
+                            Usually benign tumor
+                        </li>
+                        <li>
+                            <span class="detection-badge" style="background: #dbeafe; color: #1e40af;">Pituitary</span>
+                            Pituitary gland tumor
+                        </li>
+                        <li>
+                            <span class="detection-badge" style="background: #d1fae5; color: #065f46;">No Tumor</span>
+                            Healthy brain tissue
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="info-card disclaimer-card">
+                    <h3>⚠️ Important Notice</h3>
+                    <p>AI predictions are supplementary tools. All results must be reviewed by qualified medical professionals before making any clinical decisions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.upload-container {
+    padding: var(--spacing-xl) 0;
+    min-height: 80vh;
+}
+
+.upload-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.back-link {
+    display: inline-block;
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    transition: transform var(--transition-base);
+}
+
+.back-link:hover {
+    transform: translateX(-4px);
+}
+
+.upload-header h1 {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-xs);
+}
+
+.upload-header p {
+    color: var(--color-text-secondary);
+    font-size: 1.125rem;
+}
+
+.upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: var(--spacing-xl);
+}
+
+.upload-form-section,
+.upload-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.upload-form {
+    background: white;
+    border-radius: 12px;
+    padding: var(--spacing-lg);
+    box-shadow: 0 2px 8px var(--color-shadow);
+}
+
+.file-upload-area {
+    border: 3px dashed var(--color-border);
+    border-radius: 12px;
+    padding: var(--spacing-xl);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    margin-bottom: var(--spacing-lg);
+}
+
+.file-upload-area:hover {
+    border-color: var(--color-primary);
+    background: rgba(0, 102, 204, 0.02);
+}
+
+.upload-placeholder {
+    pointer-events: none;
+}
+
+.upload-icon {
+    font-size: 4rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.file-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.file-preview img {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px var(--color-shadow);
+}
+
+.form-section {
+    margin-bottom: var(--spacing-lg);
+}
+
+.form-section h3 {
+    font-size: 1.25rem;
+    margin-bottom: var(--spacing-md);
+    color: var(--color-text);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+}
+
+.info-card {
+    background: white;
+    border-radius: 12px;
+    padding: var(--spacing-lg);
+    box-shadow: 0 2px 8px var(--color-shadow);
+}
+
+.info-card h3 {
+    font-size: 1.125rem;
+    margin-bottom: var(--spacing-md);
+    color: var(--color-text);
+}
+
+.info-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.info-list li {
+    padding-left: var(--spacing-md);
+    position: relative;
+}
+
+.info-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--color-success);
+    font-weight: bold;
+}
+
+.detection-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.detection-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.detection-badge {
+    padding: 0.375rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.disclaimer-card {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffe4e6 100%);
+    border: 2px solid var(--color-danger);
+}
+
+.disclaimer-card p {
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+.btn-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+@media (max-width: 968px) {
+    .upload-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+const fileInput = document.getElementById('file');
+const fileUploadArea = document.getElementById('fileUploadArea');
+const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+const filePreview = document.getElementById('filePreview');
+const previewImage = document.getElementById('previewImage');
+const uploadForm = document.getElementById('uploadForm');
+const submitBtn = document.getElementById('submitBtn');
+
+// Click to upload
+fileUploadArea.addEventListener('click', () => {
+    fileInput.click();
+});
+
+// Drag and drop
+fileUploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    fileUploadArea.style.borderColor = 'var(--color-primary)';
+    fileUploadArea.style.background = 'rgba(0, 102, 204, 0.05)';
+});
+
+fileUploadArea.addEventListener('dragleave', () => {
+    fileUploadArea.style.borderColor = 'var(--color-border)';
+    fileUploadArea.style.background = '';
+});
+
+fileUploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    fileUploadArea.style.borderColor = 'var(--color-border)';
+    fileUploadArea.style.background = '';
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        previewFile(files[0]);
+    }
+});
+
+// File input change
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        previewFile(e.target.files[0]);
+    }
+});
+
+function previewFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        uploadPlaceholder.style.display = 'none';
+        filePreview.style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearFile() {
+    fileInput.value = '';
+    uploadPlaceholder.style.display = 'block';
+    filePreview.style.display = 'none';
+}
+
+// Form submission
+uploadForm.addEventListener('submit', () => {
+    submitBtn.querySelector('.btn-text').style.display = 'none';
+    submitBtn.querySelector('.btn-loader').style.display = 'inline-flex';
+    submitBtn.disabled = true;
+});
+</script>
+{% endblock %}

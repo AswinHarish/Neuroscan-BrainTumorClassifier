@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container patient-container">
+
+    <div class="patient-card">
+        <div class="card-header">
+            <a href="{{ url_for('patients') }}" class="back-link">← Back</a>
+            <h1>Add New Patient</h1>
+            <p class="subtitle">Enter patient details below</p>
+        </div>
+
+        <form method="POST" class="patient-form">
+
+            <div class="form-group">
+                <label>Patient ID *</label>
+                <input type="text" name="patient_id" value="{{ generated_patient_id }}" required readonly style="background-color: #f3f4f6; cursor: not-allowed; color: #6b7280; font-weight: 500;">
+            </div>
+
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="full_name" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Age *</label>
+                    <input type="number" name="age" min="1" max="105" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender">
+                        <option value="">Select</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Phone *</label>
+                <input type="tel" name="phone" pattern="\d{10}" title="Mobile number must be exactly 10 digits." required>
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <textarea name="address" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Medical History</label>
+                <textarea name="medical_history" rows="4"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-primary">Add Patient</button>
+                <a href="{{ url_for('patients') }}" class="btn-secondary">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<style>
+.patient-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.patient-card {
+    width: 100%;
+    max-width: 720px;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.card-header {
+    margin-bottom: 30px;
+}
+
+.card-header h1 {
+    margin: 10px 0 5px;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.subtitle {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.back-link {
+    text-decoration: none;
+    font-size: 14px;
+    color: #2563eb;
+}
+
+.patient-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+}
+
+input, select, textarea {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #2563eb;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.button-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid #d1d5db;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #374151;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+{% endblock %}

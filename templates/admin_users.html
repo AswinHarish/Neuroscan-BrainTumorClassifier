@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="container">
+        <div class="admin-header">
+            <div>
+                <h1>User Management</h1>
+                <p>Manage system users and permissions</p>
+            </div>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline">← Back to Dashboard</a>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterUsers('all')">All Users ({{ users|length }})</button>
+            <button class="filter-tab" onclick="filterUsers('pending')">Pending Approval</button>
+            <button class="filter-tab" onclick="filterUsers('doctor')">Doctors</button>
+            <button class="filter-tab" onclick="filterUsers('radiologist')">Radiologists</button>
+            <button class="filter-tab" onclick="filterUsers('suspended')">Suspended</button>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="section-card">
+            <div class="table-container">
+                <table class="data-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>License</th>
+                            <th>Status</th>
+                            <th>Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_item in users %}
+                        <tr data-role="{{ user_item.role }}" data-status="{% if not user_item.is_approved %}pending{% elif user_item.is_suspended %}suspended{% else %}active{% endif %}">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar-sm">{{ user_item.full_name[0] if user_item.full_name else user_item.username[0] }}</div>
+                                    <div>
+                                        <div class="user-name">{{ user_item.full_name or user_item.username }}</div>
+                                        <div class="user-username">@{{ user_item.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ user_item.email }}</td>
+                            <td>
+                                <span class="user-role role-{{ user_item.role }}">
+                                    {{ user_item.role.capitalize() }}
+                                </span>
+                            </td>
+                            <td>{{ user_item.license_number or 'N/A' }}</td>
+                            <td>
+                                {% if user_item.is_suspended %}
+                                    <span class="status-badge status-suspended">Suspended</span>
+                                {% elif not user_item.is_approved and user_item.role in ['doctor', 'radiologist'] %}
+                                    <span class="status-badge status-pending">Pending</span>
+                                {% else %}
+                                    <span class="status-badge status-active">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user_item.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <div class="action-buttons-sm">
+                                    {% if not user_item.is_approved and user_item.role in ['doctor', 'radiologist'] %}
+                                    <a href="{{ url_for('approve_user', user_id=user_item.id) }}" 
+                                       class="btn btn-sm btn-success"
+                                       onclick="return confirm('Approve this user?')">
+                                        Approve
+                                    </a>
+                                    {% endif %}
+                                    
+                                    {% if user_item.role != 'admin' %}
+                                    <a href="{{ url_for('suspend_user', user_id=user_item.id) }}" 
+                                       class="btn btn-sm {% if user_item.is_suspended %}btn-success{% else %}btn-danger{% endif %}"
+                                       onclick="return confirm('{% if user_item.is_suspended %}Activate{% else %}Suspend{% endif %} this user?')">
+                                        {% if user_item.is_suspended %}Activate{% else %}Suspend{% endif %}
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-container {
+    padding: var(--spacing-xl) 0;
+    min-height: 80vh;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.admin-header h1 {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-xs);
+}
+
+.admin-header p {
+    color: var(--color-text-secondary);
+    font-size: 1.125rem;
+}
+
+.filter-tabs {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    padding: 0.75rem 1.5rem;
+    background: white;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.filter-tab:hover {
+    border-color: var(--color-primary);
+}
+
+.filter-tab.active {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: white;
+    border-color: transparent;
+}
+
+.user-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.user-avatar-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.user-username {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+.status-active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-suspended {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.action-buttons-sm {
+    display: flex;
+    gap: var(--spacing-xs);
+    flex-wrap: wrap;
+}
+</style>
+
+<script>
+function filterUsers(filter) {
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    const tabs = document.querySelectorAll('.filter-tab');
+    
+    // Update active tab
+    tabs.forEach((tab, index) => {
+        tab.classList.remove('active');
+        if ((filter === 'all' && index === 0) ||
+            (filter === 'pending' && index === 1) ||
+            (filter === 'doctor' && index === 2) ||
+            (filter === 'radiologist' && index === 3) ||
+            (filter === 'suspended' && index === 4)) {
+            tab.classList.add('active');
+        }
+    });
+    
+    // Filter rows
+    rows.forEach(row => {
+        const role = row.dataset.role;
+        const status = row.dataset.status;
+        
+        if (filter === 'all') {
+            row.style.display = '';
+        } else if (filter === 'pending' && status === 'pending') {
+            row.style.display = '';
+        } else if (filter === 'doctor' && role === 'doctor') {
+            row.style.display = '';
+        } else if (filter === 'radiologist' && role === 'radiologist') {
+            row.style.display = '';
+        } else if (filter === 'suspended' && status === 'suspended') {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

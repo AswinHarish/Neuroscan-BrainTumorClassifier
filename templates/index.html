@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">AI-Powered Diagnostics</div>
+            <h1 class="hero-title">
+                Brain Tumor<br>
+                <span class="title-accent">Classification System</span>
+            </h1>
+            <p class="hero-subtitle">
+                Advanced Clinical Decision Support for Brain MRI Analysis
+            </p>
+            
+            <div class="hero-actions">
+                {% if session.user_id %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+                    <a href="{{ url_for('upload') }}" class="btn btn-secondary btn-lg">Upload Scan</a>
+                {% else %}
+                    <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Get Started</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">Login</a>
+                {% endif %}
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-value">94.5%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Tumor Types</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">&lt;2s</div>
+                    <div class="stat-label">Analysis Time</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hero-visual">
+            <div class="brain-scan-preview">
+                <div class="scan-images-grid">
+                    <img src="{{ url_for('static', filename='images/image1.jpg') }}" alt="Brain Scan 1" class="scan-img">
+                    <img src="{{ url_for('static', filename='images/image2.jpg') }}" alt="Brain Scan 2" class="scan-img">
+                    <img src="{{ url_for('static', filename='images/image3.jpg') }}" alt="Brain Scan 3" class="scan-img">
+                    <img src="{{ url_for('static', filename='images/image4.jpg') }}" alt="Brain Scan 4" class="scan-img">
+                </div>
+                <div class="scan-overlay"></div>
+                <div class="scan-grid"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- System Overview -->
+<section class="section section-light">
+    <div class="container">
+        <h2 class="section-title">System Overview</h2>
+        <p class="section-intro">
+            Our AI-powered system leverages deep learning to assist healthcare professionals in identifying and classifying brain tumors from MRI scans with high accuracy and speed.
+        </p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Multi-Class Detection</h3>
+                <p>Accurately identifies Glioma, Meningioma, Pituitary tumors, and healthy brain tissue.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Real-Time Analysis</h3>
+                <p>Process MRI scans in seconds with immediate confidence scores and detailed reports.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure & Compliant</h3>
+                <p>HIPAA-compliant data handling with role-based access control for medical professionals.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Comprehensive Reporting</h3>
+                <p>Detailed analysis with visualization, metrics, and collaborative review capabilities.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        
+        <div class="workflow">
+            <div class="workflow-step">
+                <div class="step-number">01</div>
+                <div class="step-content">
+                    <h3>Upload MRI Scan</h3>
+                    <p>Doctor or researcher uploads brain MRI image with patient information (if applicable).</p>
+                </div>
+            </div>
+            
+            <div class="workflow-arrow">→</div>
+            
+            <div class="workflow-step">
+                <div class="step-number">02</div>
+                <div class="step-content">
+                    <h3>AI Analysis</h3>
+                    <p>Deep learning model processes the image and classifies tumor type with confidence score.</p>
+                </div>
+            </div>
+            
+            <div class="workflow-arrow">→</div>
+            
+            <div class="workflow-step">
+                <div class="step-number">03</div>
+                <div class="step-content">
+                    <h3>Professional Review</h3>
+                    <p>Radiologist reviews AI findings and creates detailed report with observations.</p>
+                </div>
+            </div>
+            
+            <div class="workflow-arrow">→</div>
+            
+            <div class="workflow-step">
+                <div class="step-number">04</div>
+                <div class="step-content">
+                    <h3>Clinical Decision</h3>
+                    <p>Doctor reviews all findings, adds remarks, and makes final diagnostic decision.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- User Roles -->
+<section class="section section-light">
+    <div class="container">
+        <h2 class="section-title">User Roles & Permissions</h2>
+        
+        <div class="roles-grid">
+            <div class="role-card">
+                <div class="role-header">
+                    <div class="role-icon">👤</div>
+                    <h3>Normal User / Researcher</h3>
+                </div>
+                <ul class="role-permissions">
+                    <li>Upload MRI scans for research</li>
+                    <li>View own analysis results</li>
+                    <li>Access historical scan data</li>
+                    <li>Research-only access</li>
+                </ul>
+            </div>
+            
+            <div class="role-card">
+                <div class="role-header">
+                    <div class="role-icon">🔬</div>
+                    <h3>Radiologist</h3>
+                </div>
+                <ul class="role-permissions">
+                    <li>View and analyze all scans</li>
+                    <li>Create detailed medical reports</li>
+                    <li>Share cases with doctors</li>
+                    <li>Manage patient scan timelines</li>
+                    <li>Access advanced analysis tools</li>
+                </ul>
+            </div>
+            
+            <div class="role-card">
+                <div class="role-header">
+                    <div class="role-icon">⚕️</div>
+                    <h3>Doctor</h3>
+                </div>
+                <ul class="role-permissions">
+                    <li>Upload patient scans</li>
+                    <li>Review shared cases</li>
+                    <li>Add clinical remarks</li>
+                    <li>Download comprehensive reports</li>
+                    <li>Make final diagnostic decisions</li>
+                </ul>
+            </div>
+            
+            <div class="role-card">
+                <div class="role-header">
+                    <div class="role-icon">⚙️</div>
+                    <h3>Administrator</h3>
+                </div>
+                <ul class="role-permissions">
+                    <li>Approve medical professionals</li>
+                    <li>Manage user accounts</li>
+                    <li>View system-wide statistics</li>
+                    <li>Manage dataset and model</li>
+                    <li>Suspend or activate users</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Medical Disclaimer -->
+<section class="section medical-disclaimer-section">
+    <div class="container">
+        <div class="disclaimer-box">
+            <div class="disclaimer-header">
+                <span class="disclaimer-icon-large">⚠️</span>
+                <h2>Important Medical Disclaimer</h2>
+            </div>
+            <div class="disclaimer-text">
+                <p>
+                    This Brain Tumor Classification System is designed to <strong>assist healthcare professionals</strong>, 
+                    not to replace them. All diagnoses and classifications generated by this system must be reviewed by 
+                    <strong>qualified radiologists</strong> and validated by <strong>licensed doctors</strong>.
+                </p>
+                <p>
+                    This system is intended <strong>only as a supplementary clinical decision-support tool</strong>. 
+                    It should be used in conjunction with clinical judgment, patient history, and other diagnostic methods.
+                </p>
+                <p>
+                    The AI model's predictions are probabilistic and should never be the sole basis for medical decisions. 
+                    Healthcare providers retain full responsibility for patient care and diagnostic accuracy.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Experience AI-Assisted Diagnostics?</h2>
+            <p>Join healthcare professionals leveraging cutting-edge technology for better patient outcomes.</p>
+            {% if not session.user_id %}
+                <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Create Account</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,548 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="user-profile">
+            <div class="user-avatar">{{ user.full_name[0] if user.full_name else user.username[0] }}</div>
+            <div class="user-info">
+                <h3>{{ user.full_name or user.username }}</h3>
+                <span class="user-role role-{{ user.role }}">{{ user.role.capitalize() }}</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+                <span class="link-icon">📊</span>
+                Dashboard
+            </a>
+            <a href="{{ url_for('upload') }}" class="sidebar-link">
+                <span class="link-icon">📤</span>
+                Upload Scan
+            </a>
+            {% if user.role in ['doctor', 'radiologist'] %}
+            <a href="{{ url_for('patients') }}" class="sidebar-link">
+                <span class="link-icon">👥</span>
+                My Patients
+            </a>
+            {% endif %}
+            {% if user.role == 'admin' %}
+            <a href="{{ url_for('admin_users') }}" class="sidebar-link">
+                <span class="link-icon">⚙️</span>
+                User Management
+            </a>
+            {% endif %}
+            <a href="{{ url_for('evaluation') }}" class="sidebar-link">
+                <span class="link-icon">📈</span>
+                Evaluation
+            </a>
+        </nav>
+    </aside>
+
+    <main class="dashboard-main">
+        <div class="dashboard-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p class="dashboard-subtitle">{{ user.role.capitalize() }} Overview</p>
+            </div>
+        </div>
+
+        <!-- Pending Referrals Notification -->
+        {% if referrals %}
+        <div class="alert alert-info">
+            <strong>📬 You have {{ referrals|length }} pending patient referral(s)</strong>
+            <p>Scroll down to view and accept referrals</p>
+        </div>
+        {% endif %}
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            {% if user.role == 'admin' %}
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">👥</div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value">{{ stats.total_users }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">⏳</div>
+                <div class="stat-details">
+                    <div class="stat-label">Pending Approvals</div>
+                    <div class="stat-value">{{ stats.pending_approvals }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #0066cc, #00a8cc);">🔬</div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Scans</div>
+                    <div class="stat-value">{{ stats.total_scans }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">👤</div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Patients</div>
+                    <div class="stat-value">{{ stats.total_patients }}</div>
+                </div>
+            </div>
+
+            {% elif user.role in ['doctor', 'radiologist'] %}
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">👤</div>
+                <div class="stat-details">
+                    <div class="stat-label">My Patients</div>
+                    <div class="stat-value">{{ stats.my_patients }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #0066cc, #00a8cc);">📤</div>
+                <div class="stat-details">
+                    <div class="stat-label">Referred to Me</div>
+                    <div class="stat-value">{{ stats.referred_patients }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">🔬</div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Scans</div>
+                    <div class="stat-value">{{ stats.total_scans }}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">⏳</div>
+                <div class="stat-details">
+                    <div class="stat-label">{% if user.role == 'doctor' %}Pending Verification{% else %}Pending Review{%
+                        endif %}</div>
+                    <div class="stat-value">{{ stats.pending_verification if user.role == 'doctor' else
+                        stats.pending_review }}</div>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #0066cc, #00a8cc);">🔬</div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Scans</div>
+                    <div class="stat-value">{{ stats.total_scans }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Pending Referrals -->
+        {% if referrals %}
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Pending Referrals</h2>
+            </div>
+            <div class="referrals-list">
+                {% for referral in referrals %}
+                <div class="referral-card">
+                    <div class="referral-info">
+                        <h4>{{ referral.patient.full_name }}</h4>
+                        <p>Patient ID: {{ referral.patient.patient_id }}</p>
+                        <p>Referred by: {{ referral.from_user.full_name }}</p>
+                        {% if referral.referral_notes %}
+                        <p class="referral-notes">{{ referral.referral_notes }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="referral-actions" style="display: flex; gap: 0.5rem;">
+                        <form method="POST" action="{{ url_for('accept_referral', referral_id=referral.id) }}"
+                            style="display: inline;">
+                            <button type="submit" class="btn btn-success btn-sm">✓ Accept</button>
+                        </form>
+                        <a href="{{ url_for('view_patient', patient_id=referral.patient_id) }}"
+                            class="btn btn-primary btn-sm">View Patient</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Scans -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Recent Scans</h2>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload New Scan</a>
+            </div>
+
+            {% if recent_scans %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scan in recent_scans %}
+                        <tr>
+                            <td>{{ scan.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ scan.patient.full_name }}</td>
+                            <td><span class="result-badge result-{{ scan.result.lower().replace(' ', '-') }}">{{
+                                    scan.result }}</span></td>
+                            <td>{{ "%.1f" | format(scan.confidence * 100) }}%</td>
+                            <td>
+                                <span class="status-badge status-{{ scan.status }}">{{ scan.status.capitalize()
+                                    }}</span>
+                            </td>
+                            <td><a href="{{ url_for('view_scan', scan_id=scan.id) }}"
+                                    class="btn btn-sm btn-outline">View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No scans yet</h3>
+                <p>Upload your first MRI scan to get started</p>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload Scan</a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+<style>
+    .alert {
+        padding: var(--spacing-md);
+        border-radius: 8px;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .alert-info {
+        background: #dbeafe;
+        border-left: 4px solid #0066cc;
+    }
+
+    .alert strong {
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .referrals-list {
+        display: grid;
+        gap: var(--spacing-md);
+    }
+
+    .referral-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--spacing-md);
+        background: white;
+        border-radius: 8px;
+        border: 2px solid var(--color-primary);
+    }
+
+    .referral-info h4 {
+        margin: 0 0 0.5rem 0;
+    }
+
+    .referral-info p {
+        margin: 0.25rem 0;
+        color: var(--color-text-secondary);
+    }
+
+    .referral-notes {
+        font-style: italic;
+        margin-top: 0.5rem !important;
+    }
+
+    .verified-badge {
+        background: var(--color-success);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        margin-left: 0.5rem;
+    }
+
+    /* Include previous dashboard styles */
+    .dashboard-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 140px);
+    }
+
+    .dashboard-sidebar {
+        background: var(--color-surface);
+        border-right: 1px solid var(--color-border);
+        padding: var(--spacing-lg);
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+        background: var(--color-background);
+        border-radius: 12px;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .user-info h3 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .user-role {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .role-user {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .role-doctor {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .role-radiologist {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .role-admin {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-radius: 8px;
+        color: var(--color-text);
+        text-decoration: none;
+        transition: all var(--transition-base);
+    }
+
+    .sidebar-link:hover {
+        background: var(--color-background);
+    }
+
+    .sidebar-link.active {
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        color: white;
+    }
+
+    .link-icon {
+        font-size: 1.25rem;
+    }
+
+    .dashboard-main {
+        padding: var(--spacing-xl);
+        background: var(--color-background);
+    }
+
+    .dashboard-header h1 {
+        font-family: var(--font-display);
+        font-size: 2.5rem;
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .dashboard-subtitle {
+        color: var(--color-text-secondary);
+        font-size: 1.125rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--spacing-lg);
+        margin: var(--spacing-xl) 0;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: var(--spacing-lg);
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        box-shadow: 0 2px 8px var(--color-shadow);
+        transition: transform var(--transition-base);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+    }
+
+    .stat-label {
+        color: var(--color-text-secondary);
+        font-size: 0.875rem;
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .stat-value {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--color-text);
+    }
+
+    .dashboard-section {
+        background: white;
+        border-radius: 12px;
+        padding: var(--spacing-lg);
+        box-shadow: 0 2px 8px var(--color-shadow);
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .section-header h2 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        margin: 0;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th {
+        background: var(--color-background);
+        padding: var(--spacing-md);
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .data-table td {
+        padding: var(--spacing-md);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .data-table tr:hover {
+        background: var(--color-background);
+    }
+
+    .result-badge,
+    .status-badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .result-glioma {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .result-meningioma {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .result-pituitary-tumor {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .result-no-tumor {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-reviewed {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-verified {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .btn-sm {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: var(--spacing-2xl);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: var(--spacing-md);
+    }
+
+    @media (max-width: 968px) {
+        .dashboard-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-sidebar {
+            border-right: none;
+            border-bottom: 1px solid var(--color-border);
+        }
+    }
+</style>
+{% endblock %}

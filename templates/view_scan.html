@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 1400px; padding: 2rem 1rem;">
+    <a href="{{ url_for('view_patient', patient_id=scan.patient_id) }}" class="back-link"
+        style="display: inline-block; margin-bottom: 1.5rem; color: var(--color-primary); text-decoration: none;">← Back
+        to Patient</a>
+
+    <div style="margin-bottom: 1.5rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2rem; margin-bottom: 0.5rem;">MRI Scan Analysis</h1>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+            <span>📅 {{ scan.upload_date.strftime('%Y-%m-%d %H:%M') }}</span>
+            <span>👤 {{ scan.patient.full_name }}</span>
+            <span class="status-badge status-{{ scan.status }}"
+                style="padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.875rem;">{{ scan.status.capitalize()
+                }}</span>
+
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+        <!-- LEFT COLUMN - MRI Image -->
+        <div>
+            <div
+                style="background: var(--color-surface); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--color-border); box-shadow: 0 4px 6px var(--color-shadow);">
+                <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">MRI Scan Image</h2>
+                <div style="border-radius: 8px; overflow: hidden; background: #f0f0f0; margin-bottom: 1rem;">
+                    <img src="{{ url_for('uploaded_file', filename=scan.filename) }}" alt="Brain MRI"
+                        style="width: 100%; height: auto; display: block;">
+                </div>
+                <div style="border-top: 1px solid var(--color-border); padding-top: 1rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                        <span style="color: var(--color-text-secondary); font-weight: 600;">Original Filename:</span>
+                        <span>{{ scan.original_filename }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                        <span style="color: var(--color-text-secondary); font-weight: 600;">Uploaded By:</span>
+                        <span>{{ scan.uploaded_by.full_name }} ({{ scan.uploaded_by.role.capitalize() }})</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN - Analysis Results -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- AI Result -->
+            <div
+                style="background: var(--color-surface); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--color-border); box-shadow: 0 4px 6px var(--color-shadow);">
+                <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">🤖 AI Analysis Result</h2>
+
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--color-background); border-radius: 8px; margin-bottom: 1rem;">
+                    <span style="font-size: 1.125rem; font-weight: 600; color: var(--color-text-secondary);">Classification:</span>
+                    <span class="result-badge result-{{ scan.result.lower().replace(' ', '-') }}"
+                        style="font-size: 1.25rem; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600;">{{
+                        scan.result }}</span>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600;">
+                        <span>Confidence Score</span>
+                        <span style="color: var(--color-primary); font-size: 1.25rem;">{{ "%.2f" |
+                            format(scan.confidence * 100) }}%</span>
+                    </div>
+                    <div style="height: 16px; background: var(--color-border); border-radius: 8px; overflow: hidden;">
+                        <div
+                            style="height: 100%; width: {{ scan.confidence * 100 }}%; background: linear-gradient(90deg, var(--color-primary), var(--color-success)); border-radius: 8px;">
+                        </div>
+                    </div>
+                </div>
+
+                {% if scan.notes %}
+                <div style="padding: 1rem; background: var(--color-background); border-left: 4px solid var(--color-primary); border-radius: 4px;">
+                    <strong>Upload Notes:</strong>
+                    <p style="margin: 0.5rem 0 0 0;">{{ scan.notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Radiologist Notes -->
+            <div
+                style="background: var(--color-surface); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--color-border); box-shadow: 0 4px 6px var(--color-shadow);">
+                <h3 style="font-size: 1.125rem; margin-bottom: 1rem;">🔬 Radiologist Analysis</h3>
+
+                {% if scan.radiologist_notes %}
+                <div style="padding: 1rem; background: var(--color-background); border-radius: 8px; margin-bottom: 1rem;">
+                    <p style="margin: 0; line-height: 1.6;">{{ scan.radiologist_notes }}</p>
+                </div>
+                {% else %}
+                <div
+                    style="padding: 1rem; background: var(--color-background); border-radius: 8px; text-align: center; color: var(--color-text-secondary); margin-bottom: 1rem;">
+                    <p style="margin: 0;">No radiologist notes yet</p>
+                </div>
+                {% endif %}
+
+                {% if user.role == 'radiologist' %}
+                <button class="btn btn-primary btn-sm"
+                    onclick="document.getElementById('radiologist-form').style.display='block'"
+                    style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                    {% if scan.radiologist_notes %}Update{% else %}Add{% endif %} Notes
+                </button>
+
+                <div id="radiologist-form"
+                    style="display: none; margin-top: 1rem; padding: 1rem; background: var(--color-background); border-radius: 8px;">
+                    <form method="POST" action="{{ url_for('add_scan_notes', scan_id=scan.id) }}">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Radiologist
+                                Analysis</label>
+                            <textarea name="radiologist_notes" rows="6" required
+                                class="form-textarea"
+                                placeholder="Enter your professional analysis...">{{ scan.radiologist_notes or '' }}</textarea>
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <button type="submit" class="btn btn-primary">Save Notes</button>
+                            <button type="button" class="btn btn-outline"
+                                onclick="document.getElementById('radiologist-form').style.display='none'">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Doctor Remarks -->
+            <div
+                style="background: var(--color-surface); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--color-border); box-shadow: 0 4px 6px var(--color-shadow);">
+                <h3 style="font-size: 1.125rem; margin-bottom: 1rem;">⚕️ Doctor's Clinical Remarks</h3>
+
+                {% if scan.doctor_remarks %}
+                <div style="padding: 1rem; background: var(--color-background); border-radius: 8px; margin-bottom: 1rem;">
+                    <p style="margin: 0; line-height: 1.6;">{{ scan.doctor_remarks }}</p>
+                </div>
+                {% else %}
+                <div
+                    style="padding: 1rem; background: var(--color-background); border-radius: 8px; text-align: center; color: var(--color-text-secondary); margin-bottom: 1rem;">
+                    <p style="margin: 0;">No doctor remarks yet</p>
+                </div>
+                {% endif %}
+
+                {% if user.role == 'doctor' %}
+                <button class="btn btn-primary btn-sm"
+                    onclick="document.getElementById('doctor-form').style.display='block'"
+                    style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                    {% if scan.doctor_remarks %}Update{% else %}Add{% endif %} Remarks
+                </button>
+
+                <div id="doctor-form"
+                    style="display: none; margin-top: 1rem; padding: 1rem; background: var(--color-background); border-radius: 8px;">
+                    <form method="POST" action="{{ url_for('add_scan_notes', scan_id=scan.id) }}">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Clinical
+                                Remarks</label>
+                            <textarea name="doctor_remarks" rows="6" required
+                                class="form-textarea"
+                                placeholder="Enter your clinical remarks...">{{ scan.doctor_remarks or '' }}</textarea>
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <button type="submit" class="btn btn-primary">Save Remarks</button>
+                            <button type="button" class="btn btn-outline"
+                                onclick="document.getElementById('doctor-form').style.display='none'">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div
+        style="background: var(--color-surface); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--color-border); box-shadow: 0 4px 6px var(--color-shadow); margin-bottom: 2rem;">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            {% if user.role == 'doctor' and not scan.is_verified %}
+            <form method="POST" action="{{ url_for('verify_scan', scan_id=scan.id) }}" style="display: inline;">
+                <button type="submit" class="btn btn-success"
+                    onclick="return confirm('Verify this scan result? It will be saved for model retraining.')">
+                    ✓ Verify & Save for Retraining
+                </button>
+            </form>
+            {% endif %}
+            <button class="btn btn-outline" onclick="window.print()">🖨️ Print Report</button>
+        </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div
+        style="display: flex; gap: 1rem; padding: 1.5rem; background: #fff5f5; border-radius: 12px; border: 2px solid #ef4444;">
+        <div style="font-size: 2rem; flex-shrink: 0;">⚠️</div>
+        <div style="line-height: 1.6;">
+            <strong>Medical Disclaimer:</strong> This AI analysis is a supplementary tool. All diagnoses must be
+            reviewed and validated by qualified medical professionals.
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+
+        .back-link,
+        button,
+        .btn {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}

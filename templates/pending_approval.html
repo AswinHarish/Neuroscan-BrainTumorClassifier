@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="pending-approval-container">
+    <div class="container">
+        <div class="pending-card">
+            <div class="pending-icon">⏳</div>
+            <h1>Account Pending Approval</h1>
+            <p class="pending-message">
+                Thank you for registering, <strong>{{ user.full_name or user.username }}</strong>!
+            </p>
+            <p>
+                Your account as a <strong>{{ user.role.capitalize() }}</strong> is currently pending administrator approval.
+                You will be notified once your account has been reviewed and approved.
+            </p>
+            
+            <div class="account-details">
+                <h3>Your Account Details</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Username:</span>
+                        <span class="detail-value">{{ user.username }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">{{ user.email }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Role:</span>
+                        <span class="detail-value">{{ user.role.capitalize() }}</span>
+                    </div>
+                    {% if user.license_number %}
+                    <div class="detail-item">
+                        <span class="detail-label">License Number:</span>
+                        <span class="detail-value">{{ user.license_number }}</span>
+                    </div>
+                    {% endif %}
+                    {% if user.specialization %}
+                    <div class="detail-item">
+                        <span class="detail-label">Specialization:</span>
+                        <span class="detail-value">{{ user.specialization }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="pending-actions">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+            </div>
+            
+            <div class="pending-info">
+                <p><strong>What happens next?</strong></p>
+                <ul>
+                    <li>An administrator will review your credentials</li>
+                    <li>You will receive email notification upon approval</li>
+                    <li>Once approved, you can access all {{ user.role }} features</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.pending-approval-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl) 0;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+}
+
+.pending-card {
+    background: white;
+    border-radius: 16px;
+    padding: var(--spacing-2xl);
+    max-width: 600px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.pending-icon {
+    font-size: 5rem;
+    margin-bottom: var(--spacing-lg);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.pending-card h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.pending-message {
+    font-size: 1.125rem;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-md);
+}
+
+.account-details {
+    margin: var(--spacing-xl) 0;
+    padding: var(--spacing-lg);
+    background: var(--color-background);
+    border-radius: 12px;
+    text-align: left;
+}
+
+.account-details h3 {
+    margin-bottom: var(--spacing-md);
+    font-size: 1.25rem;
+}
+
+.detail-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.detail-value {
+    color: var(--color-text);
+}
+
+.pending-actions {
+    margin: var(--spacing-xl) 0;
+}
+
+.pending-info {
+    margin-top: var(--spacing-xl);
+    padding: var(--spacing-lg);
+    background: #fff3cd;
+    border-left: 4px solid var(--color-warning);
+    border-radius: 8px;
+    text-align: left;
+}
+
+.pending-info p {
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+}
+
+.pending-info ul {
+    margin-left: var(--spacing-lg);
+    color: var(--color-text-secondary);
+}
+
+.pending-info li {
+    margin: var(--spacing-xs) 0;
+}
+</style>
+{% endblock %}

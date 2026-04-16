@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - NeuroScan AI{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 2rem auto;">
+    <h2 style="margin-bottom: 2rem;">System Settings</h2>
+    
+    <div class="card" style="padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <form method="POST" action="{{ url_for('admin_settings') }}">
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h3>Gemini AI Integration</h3>
+                <p style="color: #666; margin-bottom: 1rem;">Use Gemini AI to validate uploaded images before processing them in the ML model. This prevents non-MRI images from being classified.</p>
+                
+                <label style="display: flex; align-items: center; cursor: pointer; margin-bottom: 1rem;">
+                    <input type="checkbox" name="gemini_api_enabled" {% if is_gemini_enabled %}checked{% endif %} style="margin-right: 10px; width: 1.5rem; height: 1.5rem;">
+                    <span style="font-weight: 500;">Enable Gemini Image Validation</span>
+                </label>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <label for="gemini_api_key" style="display: block; font-weight: 500; margin-bottom: 0.5rem;">Gemini API Key</label>
+                <input type="password" id="gemini_api_key" name="gemini_api_key" value="{{ current_api_key }}" 
+                    class="form-control" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;"
+                    placeholder="Enter your Gemini API Key">
+                <small style="color: #666; display: block; margin-top: 0.5rem;">The API key is required if Gemini validation is enabled.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem; border: none; border-radius: 4px; background: #007bff; color: white; cursor: pointer;">Save Settings</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

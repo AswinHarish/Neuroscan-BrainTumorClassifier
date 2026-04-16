@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <a href="{{ url_for('patients') }}" class="back-link">← Back to Patients</a>
+
+    <div style="margin-top: 1.5rem;">
+        <div
+            style="background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div
+                        style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 600;">
+                        {{ patient.full_name[0] }}
+                    </div>
+                    <div>
+                        <h1 style="font-family: var(--font-display); font-size: 2.5rem; margin: 0;">{{ patient.full_name
+                            }}</h1>
+                        <p style="color: var(--color-text-secondary); margin: 0.5rem 0 0 0;">Patient ID: {{
+                            patient.patient_id }}</p>
+                    </div>
+                </div>
+
+                <!-- Refer Patient Button -->
+                {% if patient.created_by_id == user.id %}
+                <button class="btn btn-secondary" onclick="document.getElementById('refer-modal').style.display='flex'">
+                    📤 Refer Patient
+                </button>
+                {% endif %}
+            </div>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <div>
+                    <div style="color: var(--color-text-secondary); font-size: 0.875rem; margin-bottom: 0.25rem;">Age
+                    </div>
+                    <div style="font-weight: 600; font-size: 1.125rem;">{{ patient.age }} years</div>
+                </div>
+                <div>
+                    <div style="color: var(--color-text-secondary); font-size: 0.875rem; margin-bottom: 0.25rem;">Gender
+                    </div>
+                    <div style="font-weight: 600; font-size: 1.125rem;">{{ patient.gender }}</div>
+                </div>
+                <div>
+                    <div style="color: var(--color-text-secondary); font-size: 0.875rem; margin-bottom: 0.25rem;">Phone
+                    </div>
+                    <div style="font-weight: 600; font-size: 1.125rem;">{{ patient.phone or 'N/A' }}</div>
+                </div>
+                <div>
+                    <div style="color: var(--color-text-secondary); font-size: 0.875rem; margin-bottom: 0.25rem;">Total
+                        Scans</div>
+                    <div style="font-weight: 600; font-size: 1.125rem;">{{ scans|length }}</div>
+                </div>
+            </div>
+
+            {% if patient.address %}
+            <div style="margin-bottom: 1.5rem;">
+                <div style="color: var(--color-text-secondary); font-weight: 600; margin-bottom: 0.5rem;">Address</div>
+                <div>{{ patient.address }}</div>
+            </div>
+            {% endif %}
+
+            {% if patient.medical_history %}
+            <div>
+                <div style="color: var(--color-text-secondary); font-weight: 600; margin-bottom: 0.5rem;">Medical
+                    History</div>
+                <div style="line-height: 1.6;">{{ patient.medical_history }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-family: var(--font-display); font-size: 1.75rem; margin: 0;">Scan History</h2>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">+ Upload New Scan</a>
+            </div>
+
+            {% if scans %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scan in scans %}
+                        <tr>
+                            <td>{{ scan.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><span class="result-badge result-{{ scan.result.lower().replace(' ', '-') }}">{{
+                                    scan.result }}</span></td>
+                            <td>{{ "%.1f" | format(scan.confidence * 100) }}%</td>
+                            <td>
+                                <span class="status-badge status-{{ scan.status }}">{{ scan.status.capitalize()
+                                    }}</span>
+                            </td>
+                            <td><a href="{{ url_for('view_scan', scan_id=scan.id) }}"
+                                    class="btn btn-sm btn-outline">View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 3rem; color: var(--color-text-secondary);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                <p>No scans available for this patient</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Refer Patient Modal -->
+<div id="refer-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Refer Patient to {% if user.role == 'doctor' %}Radiologist{% else %}Doctor{% endif %}</h3>
+            <button class="modal-close" onclick="document.getElementById('refer-modal').style.display='none'">×</button>
+        </div>
+        <form method="POST" action="{{ url_for('refer_patient', patient_id=patient.id) }}">
+            <div class="form-group">
+                <label for="to_user_id">Select {% if user.role == 'doctor' %}Radiologist{% else %}Doctor{% endif %}
+                    *</label>
+                <select id="to_user_id" name="to_user_id" class="form-select" required>
+                    <option value="">Choose professional...</option>
+                    {% for prof in available_professionals %}
+                    <option value="{{ prof.id }}">{{ prof.full_name }} - {{ prof.specialization or prof.email }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="referral_notes">Referral Notes</label>
+                <textarea id="referral_notes" name="referral_notes" class="form-textarea" rows="4"
+                    placeholder="Add any notes about this referral..."></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary">Send Referral</button>
+                <button type="button" class="btn btn-outline"
+                    onclick="document.getElementById('refer-modal').style.display='none'">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .verified-badge {
+        background: var(--color-success);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        margin-left: 0.5rem;
+    }
+
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: var(--spacing-xl);
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        cursor: pointer;
+        color: var(--color-text-secondary);
+        line-height: 1;
+    }
+</style>
+{% endblock %}

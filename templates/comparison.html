@@ -1,0 +1,517 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="comparison-container">
+    <div class="container">
+        <div class="page-header">
+            <h1>ML-Based vs Manual Radiology</h1>
+            <p>Understanding the role of AI in modern medical diagnosis</p>
+        </div>
+        
+        <!-- Comparison Table -->
+        <div class="section-card">
+            <h2>Comparative Analysis</h2>
+            <div class="comparison-table-wrapper">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Aspect</th>
+                            <th class="ml-column">ML-Based System</th>
+                            <th class="manual-column">Manual Radiology</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="aspect-cell">⚡ Processing Speed</td>
+                            <td class="ml-column">
+                                <span class="advantage">✓</span>
+                                &lt;2 seconds per scan
+                            </td>
+                            <td class="manual-column">
+                                10-30 minutes per scan
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="aspect-cell">💰 Cost Efficiency</td>
+                            <td class="ml-column">
+                                <span class="advantage">✓</span>
+                                Low operational cost
+                            </td>
+                            <td class="manual-column">
+                                High labor cost
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="aspect-cell">📊 Consistency</td>
+                            <td class="ml-column">
+                                <span class="advantage">✓</span>
+                                100% consistent results
+                            </td>
+                            <td class="manual-column">
+                                Varies with fatigue/experience
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="aspect-cell">🔍 Pattern Recognition</td>
+                            <td class="ml-column">
+                                <span class="advantage">✓</span>
+                                Trained on thousands of cases
+                            </td>
+                            <td class="manual-column">
+                                Limited to individual experience
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="aspect-cell">🧠 Clinical Context</td>
+                            <td class="ml-column">
+                                Limited understanding
+                            </td>
+                            <td class="manual-column">
+                                <span class="advantage">✓</span>
+                                Comprehensive patient history
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="aspect-cell">🤔 Complex Cases</td>
+                            <td class="ml-column">
+                                May struggle with edge cases
+                            </td>
+                            <td class="manual-column">
+                                <span class="advantage">✓</span>
+                                Expert judgment available
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="aspect-cell">📚 Rare Conditions</td>
+                            <td class="ml-column">
+                                Limited by training data
+                            </td>
+                            <td class="manual-column">
+                                <span class="advantage">✓</span>
+                                Can identify unusual patterns
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="aspect-cell">⚖️ Legal Responsibility</td>
+                            <td class="ml-column">
+                                Support tool only
+                            </td>
+                            <td class="manual-column">
+                                <span class="advantage">✓</span>
+                                Licensed professional
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Advantages -->
+        <div class="advantages-section">
+            <div class="advantages-grid">
+                <div class="advantage-category">
+                    <h2>Advantages of ML-Based Systems</h2>
+                    <div class="advantage-list">
+                        <div class="advantage-item">
+                            <div class="advantage-icon">⚡</div>
+                            <div class="advantage-content">
+                                <h3>Speed & Efficiency</h3>
+                                <p>Process hundreds of scans in minutes, enabling rapid preliminary screening and triage of urgent cases.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="advantage-item">
+                            <div class="advantage-icon">🎯</div>
+                            <div class="advantage-content">
+                                <h3>High Accuracy</h3>
+                                <p>Achieves 94.5% accuracy on validated datasets, matching or exceeding human performance on routine cases.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="advantage-item">
+                            <div class="advantage-icon">📊</div>
+                            <div class="advantage-content">
+                                <h3>Consistency</h3>
+                                <p>Provides uniform analysis regardless of time, workload, or operator fatigue.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="advantage-item">
+                            <div class="advantage-icon">💰</div>
+                            <div class="advantage-content">
+                                <h3>Cost-Effective</h3>
+                                <p>Reduces operational costs and can be deployed to underserved areas with limited specialists.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="advantage-item">
+                            <div class="advantage-icon">🔄</div>
+                            <div class="advantage-content">
+                                <h3>24/7 Availability</h3>
+                                <p>Operates continuously without breaks, enabling round-the-clock diagnostic support.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="advantage-item">
+                            <div class="advantage-icon">📈</div>
+                            <div class="advantage-content">
+                                <h3>Scalability</h3>
+                                <p>Easily scaled to handle increasing volumes without proportional cost increases.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Limitations -->
+        <div class="section-card limitations-card">
+            <h2>Limitations & Considerations</h2>
+            <div class="limitations-grid">
+                <div class="limitation-item">
+                    <div class="limitation-icon">⚠️</div>
+                    <h3>Training Data Dependency</h3>
+                    <p>Model performance is limited by the diversity and quality of training data. Rare tumor types or unusual presentations may not be accurately classified.</p>
+                </div>
+                
+                <div class="limitation-item">
+                    <div class="limitation-icon">🔍</div>
+                    <h3>Lack of Clinical Context</h3>
+                    <p>AI cannot consider patient history, symptoms, or other clinical factors that inform diagnosis. Integration with comprehensive medical records is essential.</p>
+                </div>
+                
+                <div class="limitation-item">
+                    <div class="limitation-icon">🎭</div>
+                    <h3>Edge Case Challenges</h3>
+                    <p>Complex or ambiguous cases may produce uncertain results. Human expertise remains crucial for difficult diagnoses.</p>
+                </div>
+                
+                <div class="limitation-item">
+                    <div class="limitation-icon">📊</div>
+                    <h3>Quality Sensitivity</h3>
+                    <p>Performance degrades with poor image quality, artifacts, or non-standard imaging protocols. Standardization is critical.</p>
+                </div>
+                
+                <div class="limitation-item">
+                    <div class="limitation-icon">⚖️</div>
+                    <h3>Regulatory & Legal</h3>
+                    <p>AI systems are support tools only. Final diagnostic responsibility must remain with licensed medical professionals.</p>
+                </div>
+                
+                <div class="limitation-item">
+                    <div class="limitation-icon">🔄</div>
+                    <h3>Continuous Validation</h3>
+                    <p>Regular monitoring and updating required to maintain accuracy as medical knowledge and imaging technology evolve.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Human-AI Collaboration -->
+        <div class="collaboration-section">
+            <h2>The Future: Human-AI Collaboration</h2>
+            <div class="collaboration-content">
+                <div class="collaboration-text">
+                    <p class="intro-text">
+                        The optimal approach combines the strengths of both AI systems and human expertise, creating a synergistic relationship that enhances diagnostic accuracy and efficiency.
+                    </p>
+                    
+                    <div class="workflow-cards">
+                        <div class="workflow-card">
+                            <div class="workflow-number">1</div>
+                            <h3>AI Pre-Screening</h3>
+                            <p>AI rapidly analyzes all incoming scans, flagging urgent cases and providing preliminary classifications to prioritize radiologist workflow.</p>
+                        </div>
+                        
+                        <div class="workflow-card">
+                            <div class="workflow-number">2</div>
+                            <h3>Expert Review</h3>
+                            <p>Radiologists focus their expertise on AI-flagged cases and complex scenarios, using AI insights as a "second opinion" to enhance accuracy.</p>
+                        </div>
+                        
+                        <div class="workflow-card">
+                            <div class="workflow-number">3</div>
+                            <h3>Clinical Integration</h3>
+                            <p>Doctors integrate AI findings with patient history, symptoms, and other diagnostic information to make informed treatment decisions.</p>
+                        </div>
+                        
+                        <div class="workflow-card">
+                            <div class="workflow-number">4</div>
+                            <h3>Continuous Learning</h3>
+                            <p>Expert feedback improves AI models over time, while AI augments human learning by highlighting subtle patterns and rare cases.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Takeaways -->
+        <div class="takeaways-section">
+            <h2>Key Takeaways</h2>
+            <div class="takeaways-grid">
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">🤝</div>
+                    <p><strong>Complementary, Not Replacement:</strong> AI and human expertise work best together, each compensating for the other's limitations.</p>
+                </div>
+                
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">⚡</div>
+                    <p><strong>Enhanced Efficiency:</strong> AI dramatically improves workflow efficiency, allowing specialists to see more patients and focus on complex cases.</p>
+                </div>
+                
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">🎯</div>
+                    <p><strong>Improved Accuracy:</strong> The combination of AI and expert review can achieve higher accuracy than either alone.</p>
+                </div>
+                
+                <div class="takeaway-card">
+                    <div class="takeaway-icon">🌍</div>
+                    <p><strong>Democratized Access:</strong> AI enables quality diagnostic support in underserved areas with limited specialist availability.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.comparison-container {
+    padding: var(--spacing-xl) 0;
+    min-height: 80vh;
+}
+
+.comparison-table-wrapper {
+    overflow-x: auto;
+}
+
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.comparison-table thead {
+    background: var(--color-background);
+}
+
+.comparison-table th {
+    padding: var(--spacing-md);
+    font-weight: 600;
+    border-bottom: 2px solid var(--color-border);
+}
+
+.ml-column {
+    background: #f0f9ff;
+}
+
+.manual-column {
+    background: #fef3c7;
+}
+
+.comparison-table td {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.aspect-cell {
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.advantage {
+    color: var(--color-success);
+    font-weight: bold;
+    margin-right: var(--spacing-xs);
+}
+
+.advantages-section {
+    margin: var(--spacing-2xl) 0;
+}
+
+.advantage-category h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.advantage-list {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+
+.advantage-item {
+    display: flex;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--color-shadow);
+    transition: transform var(--transition-base);
+}
+
+.advantage-item:hover {
+    transform: translateX(8px);
+}
+
+.advantage-icon {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    border-radius: 12px;
+}
+
+.advantage-content h3 {
+    font-size: 1.25rem;
+    margin-bottom: var(--spacing-xs);
+}
+
+.advantage-content p {
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.limitations-card {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffe4e6 100%);
+    border: 2px solid var(--color-danger);
+}
+
+.limitations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.limitation-item {
+    padding: var(--spacing-lg);
+    background: white;
+    border-radius: 8px;
+}
+
+.limitation-icon {
+    font-size: 2rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.limitation-item h3 {
+    font-size: 1.125rem;
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-danger);
+}
+
+.limitation-item p {
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.collaboration-section {
+    margin: var(--spacing-2xl) 0;
+    padding: var(--spacing-2xl);
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-radius: 12px;
+}
+
+.collaboration-section h2 {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.intro-text {
+    font-size: 1.25rem;
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto var(--spacing-2xl);
+    color: var(--color-text);
+    line-height: 1.8;
+}
+
+.workflow-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.workflow-card {
+    background: white;
+    padding: var(--spacing-lg);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px var(--color-shadow);
+    position: relative;
+}
+
+.workflow-number {
+    position: absolute;
+    top: -15px;
+    left: var(--spacing-lg);
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.25rem;
+}
+
+.workflow-card h3 {
+    margin-top: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    font-size: 1.125rem;
+}
+
+.workflow-card p {
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.takeaways-section {
+    margin-top: var(--spacing-2xl);
+}
+
+.takeaways-section h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.takeaways-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.takeaway-card {
+    padding: var(--spacing-lg);
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--color-shadow);
+    text-align: center;
+    transition: transform var(--transition-base);
+}
+
+.takeaway-card:hover {
+    transform: translateY(-4px);
+}
+
+.takeaway-icon {
+    font-size: 3rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.takeaway-card p {
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.takeaway-card strong {
+    color: var(--color-text);
+}
+</style>
+{% endblock %}
